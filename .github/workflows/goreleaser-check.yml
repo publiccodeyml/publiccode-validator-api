@@ -1,0 +1,37 @@
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - # GoReleaser uses Syft to generate SBOMs.
+        uses: anchore/sbom-action/download-syft@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
+        with:
+          version: v2.15.2
+          args: release --snapshot --clean
+
+      - name: Check the snapshot image
+        run: |
+          # Snapshots tag each platform image with its architecture.
+          image=ghcr.io/publiccodeyml/publiccode-validator-api:latest-amd64
+          test "$(docker image inspect --format '{{.Architecture}}' "$image")" = amd64
+          docker run --detach --rm --publish 127.0.0.1:3000:3000 "$image"
+          curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 \
+            http://127.0.0.1:3000/v1/status
