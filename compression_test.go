@@ -52,6 +52,10 @@ func TestValidateCompressedBody(t *testing.T) {
 			if tc.status == 200 {
 				contentType = "application/json; charset=utf-8"
 			}
+			acceptEncoding := ""
+			if tc.status == 415 {
+				acceptEncoding = "gzip, deflate, br, zstd"
+			}
 			runTestCases(t, []TestCase{{
 				description:         method + "/" + tc.name,
 				query:               method + " /v1/validate",
@@ -59,6 +63,7 @@ func TestValidateCompressedBody(t *testing.T) {
 				headers:             map[string][]string{"Content-Encoding": {tc.encoding}},
 				expectedCode:        tc.status,
 				expectedContentType: contentType,
+				expectedHeaders:     map[string]string{"Accept-Encoding": acceptEncoding},
 				validateFunc: func(t *testing.T, response map[string]any) {
 					if tc.status == 200 {
 						assert.Equal(t, true, response["valid"])

@@ -245,12 +245,21 @@ paths:
           description: >
             Unsupported Content-Encoding of the request body, or more
             than five codings applied to it
+          headers:
+            Accept-Encoding:
+              description: >
+                Content codings the server decodes, sent when it refuses
+                the coding of the request body
+              schema:
+                type: string
+              example: gzip, deflate, br, zstd
           content:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemJSON"
               example:
-                title: Unsupported Media Type
+                title: unsupported content coding
+                detail: encode the request body with gzip, deflate, br or zstd
                 status: 415
 
         "501":
