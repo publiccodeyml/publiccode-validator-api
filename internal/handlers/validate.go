@@ -30,8 +30,6 @@ func NewPubliccodeymlValidatorHandler() *PubliccodeymlValidatorHandler {
 func (vh *PubliccodeymlValidatorHandler) Query(ctx fiber.Ctx) error {
 	var normalized *string
 
-	valid := true
-
 	parser, invalidExternalChecks := vh.parserForExternalChecks(ctx)
 	if invalidExternalChecks {
 		return common.Error(
@@ -46,21 +44,14 @@ func (vh *PubliccodeymlValidatorHandler) Query(ctx fiber.Ctx) error {
 		return err
 	}
 
-	results := make(publiccodeParser.ValidationResults, 0)
-
 	parsed, err := vh.parse(body, parser)
 	if problem, ok := errors.AsType[common.ProblemJSONError](err); ok {
 		return problem
 	}
 
-	if validationResults, ok := errors.AsType[publiccodeParser.ValidationResults](err); ok {
-		for _, res := range validationResults {
-			if _, ok := errors.AsType[publiccodeParser.ValidationError](res); ok {
-				valid = false
-			}
-
-			results = append(results, res)
-		}
+	results, valid := validationResults(err)
+	if onlyTransientErrors(results) {
+		return unavailable(ctx, results)
 	}
 
 	if valid && parsed != nil {
@@ -88,4 +79,22 @@ func (vh *PubliccodeymlValidatorHandler) parserForExternalChecks(ctx fiber.Ctx) 
 	default:
 		return nil, true
 	}
+}
+
+// validationResults returns the results in err and whether none of them is an error.
+func validationResults(err error) (publiccodeParser.ValidationResults, bool) {
+	results := make(publiccodeParser.ValidationResults, 0)
+	valid := true
+
+	if validationResults, ok := errors.AsType[publiccodeParser.ValidationResults](err); ok {
+		for _, res := range validationResults {
+			if _, ok := errors.AsType[publiccodeParser.ValidationError](res); ok {
+				valid = false
+			}
+
+			results = append(results, res)
+		}
+	}
+
+	return results, valid
 }
