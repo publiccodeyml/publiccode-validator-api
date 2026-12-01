@@ -22,7 +22,8 @@ go run main.go
 curl -X POST "http://localhost:3000/v1/validate" --data-binary "@./publiccode.yml"
 ```
 
-The endpoint also accepts the `QUERY` method:
+The endpoint also accepts the `QUERY` method
+([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html)):
 
 ```console
 curl -X QUERY "http://localhost:3000/v1/validate" \

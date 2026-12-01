@@ -8,8 +8,9 @@ info:
 
 
     The `/validate` endpoint accepts both `POST` and the `QUERY`
-    HTTP method (RFC 9110) with a publiccode.yml body and returns
-    validation results plus a normalized version of the file.
+    HTTP method ([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html))
+    with a publiccode.yml body and returns validation results plus a
+    normalized version of the file.
   license:
     name: AGPL-3.0
     identifier: AGPL-3.0-only
