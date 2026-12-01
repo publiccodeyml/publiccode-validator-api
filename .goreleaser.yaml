@@ -28,7 +28,7 @@ changelog:
   sort: asc
   filters:
     exclude:
-      - "^docs:"
+      - "^docs?:"
       - "^test:"
 dockers_v2:
   - dockerfile: Dockerfile.goreleaser
