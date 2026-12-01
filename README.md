@@ -25,6 +25,15 @@ The API listens on port 3000. Releases also publish a container image,
 curl -X POST "http://localhost:3000/v1/validate" --data-binary "@./publiccode.yml"
 ```
 
+A form upload must contain exactly one nonempty file in the `file` field:
+
+```console
+curl "http://localhost:3000/v1/validate" -F "file=@./publiccode.yml"
+```
+
+The request size limit includes the multipart envelope. Missing files, extra
+fields and multiple files receive 400.
+
 The endpoint also accepts the `QUERY` method
 ([RFC 10008](https://www.rfc-editor.org/rfc/rfc10008.html)):
 
