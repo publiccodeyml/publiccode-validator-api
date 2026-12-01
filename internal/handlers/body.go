@@ -1,7 +1,11 @@
 package handlers
 
 import (
+	"bytes"
 	"errors"
+	"io"
+	"mime"
+	"mime/multipart"
 	"slices"
 	"strings"
 
@@ -64,7 +68,20 @@ func validationBody(ctx fiber.Ctx) ([]byte, error) {
 		}
 	}
 
-	return body, nil
+	return documentBody(body, ctx.Get(fiber.HeaderContentType))
+}
+
+func documentBody(body []byte, contentType string) ([]byte, error) {
+	mediaType, params, err := mime.ParseMediaType(contentType)
+	if mediaType != fiber.MIMEMultipartForm {
+		return body, nil
+	}
+
+	if err != nil {
+		return nil, invalidUpload()
+	}
+
+	return uploadedDocument(body, params["boundary"])
 }
 
 func decodingError(err error) error {
@@ -78,4 +95,43 @@ func decodingError(err error) error {
 			Code: "", Status: fiber.StatusBadRequest, Title: "invalid compressed body", Detail: "cannot decode request body",
 		}
 	}
+}
+
+func invalidUpload() error {
+	return common.ProblemJSONError{
+		Code: "", Status: fiber.StatusBadRequest, Title: "invalid form upload",
+		Detail: "send exactly one nonempty file in the file field",
+	}
+}
+
+func uploadedDocument(body []byte, boundary string) ([]byte, error) {
+	reader := multipart.NewReader(bytes.NewReader(body), boundary)
+
+	var document []byte
+
+	for {
+		part, err := reader.NextPart()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+
+		if err != nil || document != nil {
+			return nil, invalidUpload()
+		}
+
+		if part.FormName() != "file" || part.FileName() == "" {
+			return nil, invalidUpload()
+		}
+
+		document, err = io.ReadAll(part)
+		if err != nil || len(document) == 0 {
+			return nil, invalidUpload()
+		}
+	}
+
+	if document == nil {
+		return nil, invalidUpload()
+	}
+
+	return document, nil
 }

@@ -51,6 +51,8 @@ func Setup() *fiber.App {
 }
 
 func setup(config fiber.Config) *fiber.App {
+	// Decode and validate multipart uploads only after enforcing the body limit.
+	config.DisablePreParseMultipartForm = true
 	config.ErrorHandler = common.CustomErrorHandler
 	// Fiber doesn't set DisallowUnknownFields by default
 	// (https://github.com/gofiber/fiber/issues/2601)
