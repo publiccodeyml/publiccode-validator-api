@@ -272,6 +272,43 @@ paths:
                 title: Not Implemented
                 status: 501
 
+        "503":
+          description: >
+            External checks failed only because hosts in the file rate
+            limited them or timed out. The file may be valid, so try again
+            later. The body lists these results.
+          headers:
+            Retry-After:
+              description: Seconds to wait before trying again
+              schema:
+                type: integer
+                minimum: 0
+                maximum: 60
+              example: 60
+          content:
+            application/problem+json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ProblemJSON"
+                  - type: object
+                    required: [results]
+                    properties:
+                      results:
+                        allOf:
+                          - $ref: "#/components/schemas/ValidationResults"
+                          - minItems: 1
+              example:
+                title: external checks unavailable
+                detail: hosts in the file rate limited the checks or timed out, try again later
+                status: 503
+                results:
+                  - file: ""
+                    key: landingURL
+                    description: "'https://example.com/' not reachable: rate limited after 8 attempts: 429 Too Many Requests"
+                    line: 0
+                    column: 0
+                    type: error
+
         "500":
           description: Unexpected server error
           content:
@@ -307,10 +344,7 @@ components:
             Whether the file passed validation. False when any entry of
             results has type error. Warnings alone keep it true.
         results:
-          type: array
-          description: List of validation issues (warnings and errors)
-          items:
-            $ref: "#/components/schemas/ValidationResult"
+          $ref: "#/components/schemas/ValidationResults"
         normalized:
           description: >
             Normalized publiccode.yml content, present only when
@@ -318,6 +352,13 @@ components:
           oneOf:
             - type: string
             - type: "null"
+
+    ValidationResults:
+      type: array
+      minItems: 0
+      description: List of validation issues (warnings and errors)
+      items:
+        $ref: "#/components/schemas/ValidationResult"
 
     ValidationResult:
       description: A validation issue
