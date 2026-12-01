@@ -14,6 +14,28 @@ import (
 	"github.com/valyala/fasthttp"
 )
 
+const (
+	maxContentEncodings = 5
+
+	// acceptedEncodings lists the codings validationBody decodes, without
+	// the aliases and identity.
+	acceptedEncodings     = "gzip, deflate, br, zstd"
+	acceptedEncodingsText = "gzip, deflate, br or zstd"
+)
+
+// unsupportedEncoding refuses the content coding of a request and tells the
+// client which codings work, as RFC 9110 section 12.5.3 asks.
+func unsupportedEncoding(ctx fiber.Ctx, detail string) error {
+	ctx.Set(fiber.HeaderAcceptEncoding, acceptedEncodings)
+
+	return common.ProblemJSONError{
+		Code:   "",
+		Status: fiber.StatusUnsupportedMediaType,
+		Title:  "unsupported content coding",
+		Detail: detail,
+	}
+}
+
 func contentEncodings(ctx fiber.Ctx) []string {
 	var encodings []string
 
@@ -30,10 +52,27 @@ func contentEncodings(ctx fiber.Ctx) []string {
 
 func validationBody(ctx fiber.Ctx) ([]byte, error) {
 	encodings := contentEncodings(ctx)
-	if len(encodings) > 5 {
-		return nil, fiber.ErrUnsupportedMediaType
+	if len(encodings) > maxContentEncodings {
+		return nil, unsupportedEncoding(ctx, "apply at most five content codings to the request body")
 	}
 
+	body, err := decodeBody(ctx, encodings)
+	if err != nil {
+		return nil, err
+	}
+
+	if len(body) == 0 {
+		return nil, common.ProblemJSONError{
+			Code: "", Status: fiber.StatusBadRequest, Title: "empty body", Detail: "need a body to validate",
+		}
+	}
+
+	return documentBody(body, ctx.Get(fiber.HeaderContentType))
+}
+
+// decodeBody undoes the content codings of the request body, last applied
+// first.
+func decodeBody(ctx fiber.Ctx, encodings []string) ([]byte, error) {
 	body := ctx.BodyRaw()
 
 	request := fasthttp.AcquireRequest()
@@ -55,6 +94,10 @@ func validationBody(ctx fiber.Ctx) ([]byte, error) {
 		request.Header.SetContentEncoding(encoding)
 
 		decoded, err := request.BodyUncompressedWithLimit(ctx.App().Config().BodyLimit)
+		if errors.Is(err, fasthttp.ErrContentEncodingUnsupported) {
+			return nil, unsupportedEncoding(ctx, "encode the request body with "+acceptedEncodingsText)
+		}
+
 		if err != nil {
 			return nil, decodingError(err)
 		}
@@ -62,13 +105,7 @@ func validationBody(ctx fiber.Ctx) ([]byte, error) {
 		body = decoded
 	}
 
-	if len(body) == 0 {
-		return nil, common.ProblemJSONError{
-			Code: "", Status: fiber.StatusBadRequest, Title: "empty body", Detail: "need a body to validate",
-		}
-	}
-
-	return documentBody(body, ctx.Get(fiber.HeaderContentType))
+	return body, nil
 }
 
 func documentBody(body []byte, contentType string) ([]byte, error) {
@@ -88,8 +125,6 @@ func decodingError(err error) error {
 	switch {
 	case errors.Is(err, fasthttp.ErrBodyTooLarge):
 		return fiber.ErrRequestEntityTooLarge
-	case errors.Is(err, fasthttp.ErrContentEncodingUnsupported):
-		return fiber.ErrUnsupportedMediaType
 	default:
 		return common.ProblemJSONError{
 			Code: "", Status: fiber.StatusBadRequest, Title: "invalid compressed body", Detail: "cannot decode request body",
