@@ -162,6 +162,9 @@ func TestUnhandledErrors(t *testing.T) {
 			assert.Equal(t, "application/problem+json", res.Header.Get("Content-Type"))
 			assert.JSONEq(t, `{"title":"Internal Server Error","status":500}`, string(body))
 			assert.Contains(t, logs.String(), "secret internal state")
+			if panics {
+				assert.Contains(t, logs.String(), "main_test.go")
+			}
 		})
 	}
 }
