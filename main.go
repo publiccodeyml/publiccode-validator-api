@@ -42,7 +42,10 @@ func listen(app *fiber.App, address string) error {
 
 func Setup() *fiber.App {
 	return setup(fiber.Config{
-		// Allow 30 seconds to upload the default maximum body of 4 MiB.
+		// Real publiccode.yml files are a few KB, and parsing allocates
+		// hundreds of times the size of the body.
+		BodyLimit: 1 << 20,
+		// Allow 30 seconds to upload the maximum body.
 		ReadTimeout: 30 * time.Second,
 		// This bounds response writes after the handler, including external checks, returns.
 		WriteTimeout: 30 * time.Second,

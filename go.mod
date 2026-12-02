@@ -9,6 +9,7 @@ require (
 	github.com/publiccodeyml/libpubliccode/v5 v5.5.2
 	github.com/stretchr/testify v1.12.1
 	github.com/valyala/fasthttp v1.81.0
+	golang.org/x/sync v0.25.0
 )
 
 require (

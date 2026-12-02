@@ -42,6 +42,10 @@ curl -X QUERY "http://localhost:3000/v1/validate" \
 --data-binary $'publiccodeYmlVersion: "0.5"\ndevelopmentStatus: stable\n [...]\n'
 ```
 
+Request bodies can be up to 1 MiB, also after removing their content
+codings. Larger bodies return HTTP 413. When too many large files are being
+validated at once, the server answers HTTP 503 with `Retry-After`.
+
 ### Run external validation checks
 
 External URL reachability checks are disabled by default. Enable them when
@@ -53,7 +57,10 @@ curl -X POST "http://localhost:3000/v1/validate?external-checks=true" \
 ```
 
 This mode makes network requests for the external checks, so it can take
-longer than the default validation.
+longer than the default validation. Request bodies with external checks can
+be up to 256 KiB, larger ones return HTTP 413. These validations have their
+own share of the server, so when too many of them are in progress only
+requests with external checks get HTTP 503 with `Retry-After`.
 
 ### Example response (valid publiccode.yml)
 

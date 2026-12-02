@@ -30,7 +30,7 @@ func TestOversizedValidationBody(t *testing.T) {
 	for _, method := range []string{http.MethodPost, "QUERY"} {
 		t.Run(method, func(t *testing.T) {
 			req, err := http.NewRequest(method, "http://"+listener.Addr().String()+"/v1/validate",
-				strings.NewReader(strings.Repeat("x", 4*1024*1024+1)))
+				strings.NewReader(strings.Repeat("x", 1024*1024+1)))
 			require.NoError(t, err)
 			req.Header.Set("Content-Type", "application/yaml")
 			conn, err := net.DialTimeout("tcp", listener.Addr().String(), time.Second)

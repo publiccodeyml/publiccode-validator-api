@@ -11,6 +11,8 @@ import (
 type PubliccodeymlValidatorHandler struct {
 	parser               *publiccodeParser.Parser
 	parserExternalChecks *publiccodeParser.Parser
+	budget               *parseBudget
+	externalBudget       *parseBudget
 }
 
 func NewPubliccodeymlValidatorHandler() *PubliccodeymlValidatorHandler {
@@ -24,7 +26,12 @@ func NewPubliccodeymlValidatorHandler() *PubliccodeymlValidatorHandler {
 		panic("can't create a publiccode.yml parser: " + err.Error())
 	}
 
-	return &PubliccodeymlValidatorHandler{parser: parser, parserExternalChecks: parserExternalChecks}
+	return &PubliccodeymlValidatorHandler{
+		parser:               parser,
+		parserExternalChecks: parserExternalChecks,
+		budget:               newParseBudget(parseBudgetBytes),
+		externalBudget:       newParseBudget(externalChecksBudgetBytes),
+	}
 }
 
 func (vh *PubliccodeymlValidatorHandler) Query(ctx fiber.Ctx) error {
@@ -44,7 +51,9 @@ func (vh *PubliccodeymlValidatorHandler) Query(ctx fiber.Ctx) error {
 		return err
 	}
 
-	parsed, err := vh.parse(body, parser)
+	parsed, release, err := vh.parse(ctx, body, parser)
+	defer release()
+
 	if problem, ok := errors.AsType[common.ProblemJSONError](err); ok {
 		return problem
 	}
