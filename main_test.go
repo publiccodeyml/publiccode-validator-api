@@ -373,26 +373,35 @@ func TestValidateEndpoint(t *testing.T) {
 			},
 		},
 		{
-			description:         "validate: repeated external checks use first value",
+			description:         "validate: repeated external checks flag",
 			query:               "QUERY /v1/validate?external-checks=true&external-checks=false",
-			body:                externalChecksYml,
-			expectedCode:        200,
-			expectedContentType: "application/json; charset=utf-8",
-			validateFunc: func(t *testing.T, response map[string]any) {
-				assert.Equal(t, false, response["valid"])
-				results, ok := response["results"].([]any)
-				assert.True(t, ok)
-				assert.NotEmpty(t, results)
-				assert.Contains(t, fmt.Sprint(results), "non-public")
-				assert.Nil(t, response["normalized"])
-			},
+			body:                validYml,
+			expectedCode:        400,
+			expectedBody:        `{"title":"invalid external-checks parameter","detail":"external-checks must be given once, as true or false","status":400}`,
+			expectedContentType: "application/problem+json",
+		},
+		{
+			description:         "validate: repeated identical external checks flag",
+			query:               "QUERY /v1/validate?external-checks=true&external-checks=true",
+			body:                validYml,
+			expectedCode:        400,
+			expectedBody:        `{"title":"invalid external-checks parameter","detail":"external-checks must be given once, as true or false","status":400}`,
+			expectedContentType: "application/problem+json",
+		},
+		{
+			description:         "validate: repeated malformed external checks flag",
+			query:               "QUERY /v1/validate?external-checks=false&external-checks=bogus",
+			body:                validYml,
+			expectedCode:        400,
+			expectedBody:        `{"title":"invalid external-checks parameter","detail":"external-checks must be given once, as true or false","status":400}`,
+			expectedContentType: "application/problem+json",
 		},
 		{
 			description:         "validate: malformed external checks flag",
 			query:               "QUERY /v1/validate?external-checks=invalid",
 			body:                validYml,
 			expectedCode:        400,
-			expectedBody:        `{"title":"invalid external-checks parameter","detail":"external-checks must be true or false","status":400}`,
+			expectedBody:        `{"title":"invalid external-checks parameter","detail":"external-checks must be given once, as true or false","status":400}`,
 			expectedContentType: "application/problem+json",
 		},
 		{

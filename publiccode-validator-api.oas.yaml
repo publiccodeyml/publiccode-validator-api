@@ -173,7 +173,7 @@ paths:
                     normalized: null
         "400":
           description: >
-            Bad request (e.g. empty body, invalid form upload, invalid external-checks value
+            Bad request (e.g. empty body, invalid form upload, invalid or repeated external-checks value
             or a body that cannot be decoded with its Content-Encoding)
           content:
             application/problem+json:
@@ -188,7 +188,7 @@ paths:
                 invalidExternalChecks:
                   value:
                     title: invalid external-checks parameter
-                    detail: external-checks must be true or false
+                    detail: external-checks must be given once, as true or false
                     status: 400
                 invalidCompressedBody:
                   value:

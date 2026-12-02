@@ -51,7 +51,7 @@ func (vh *PubliccodeymlValidatorHandler) Query(ctx fiber.Ctx) error {
 		return common.Error(
 			fiber.StatusBadRequest,
 			"invalid external-checks parameter",
-			"external-checks must be true or false",
+			"external-checks must be given once, as true or false",
 		)
 	}
 
@@ -89,7 +89,12 @@ func (vh *PubliccodeymlValidatorHandler) parserForExternalChecks(ctx fiber.Ctx) 
 		return vh.parser, false
 	}
 
-	switch string(args.Peek("external-checks")) {
+	values := args.PeekMulti("external-checks")
+	if len(values) != 1 {
+		return nil, true
+	}
+
+	switch string(values[0]) {
 	case "true":
 		return vh.parserExternalChecks, false
 	case "false":
