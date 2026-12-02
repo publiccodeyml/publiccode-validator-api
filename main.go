@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"syscall"
 	"time"
 
@@ -66,7 +67,10 @@ func setup(config fiber.Config) *fiber.App {
 	app := fiber.New(config)
 
 	// Automatically recover panics in handlers
-	app.Use(fiberrecover.New())
+	app.Use(fiberrecover.New(fiberrecover.Config{
+		EnableStackTrace:  true,
+		StackTraceHandler: logPanicStack,
+	}))
 
 	app.Use(cors.New(cors.Config{
 		AllowMethods: []string{"GET", "POST", "HEAD", "PUT", "DELETE", "PATCH", "QUERY"},
@@ -75,6 +79,12 @@ func setup(config fiber.Config) *fiber.App {
 	setupHandlers(app)
 
 	return app
+}
+
+// logPanicStack logs where a recovered panic happened, since the client
+// only gets a generic 500.
+func logPanicStack(_ fiber.Ctx, e any) {
+	log.Printf("recovered panic: %v\n%s", e, debug.Stack())
 }
 
 func setupHandlers(app *fiber.App) {
