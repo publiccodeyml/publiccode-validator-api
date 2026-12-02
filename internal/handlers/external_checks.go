@@ -51,26 +51,52 @@ func externalCheckURLs(parsed publiccodeParser.PublicCode) int {
 	return len(urls)
 }
 
+// parse parses body with parser under the matching parse budget. The
+// returned function releases the budget still held, so the caller can
+// normalize the document within it.
+//
 //nolint:ireturn // libpubliccode returns version specific documents through PublicCode.
 func (vh *PubliccodeymlValidatorHandler) parse(
-	body []byte, parser *publiccodeParser.Parser,
-) (publiccodeParser.PublicCode, error) {
+	ctx fiber.Ctx, body []byte, parser *publiccodeParser.Parser,
+) (publiccodeParser.PublicCode, func(), error) {
+	external := parser == vh.parserExternalChecks
+	if external && len(body) > externalChecksBodyLimit {
+		return nil, func() {}, common.ProblemJSONError{
+			Code:   "",
+			Status: fiber.StatusRequestEntityTooLarge,
+			Title:  "request body too large for external checks",
+			Detail: "external checks allow request bodies up to 256 KiB",
+		}
+	}
+
+	release, err := vh.budget.acquire(ctx, body)
+	if err != nil {
+		return nil, func() {}, err
+	}
+
 	parsed, err := vh.parser.ParseStream(bytes.NewReader(body))
-	if parser == vh.parserExternalChecks && parsed != nil {
+	if external && parsed != nil {
+		release()
+
 		if externalCheckURLs(parsed) > maxExternalCheckURLs {
-			return nil, fmt.Errorf("external checks: %w", common.Error(
+			return nil, func() {}, fmt.Errorf("external checks: %w", common.Error(
 				fiber.StatusUnprocessableEntity,
 				"too many external check URLs",
 				"external checks allow at most 50 distinct URLs per document",
 			))
 		}
 
+		release, err = vh.externalBudget.acquire(ctx, body)
+		if err != nil {
+			return nil, func() {}, err
+		}
+
 		parsed, err = parser.ParseStream(bytes.NewReader(body))
 	}
 
 	if err != nil {
-		return parsed, fmt.Errorf("parse publiccode.yml: %w", err)
+		return parsed, release, fmt.Errorf("parse publiccode.yml: %w", err)
 	}
 
-	return parsed, nil
+	return parsed, release, nil
 }
