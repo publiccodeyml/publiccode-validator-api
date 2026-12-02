@@ -22,7 +22,7 @@ func TestExternalCheckLimit(t *testing.T) {
 		w.WriteHeader(http.StatusNotFound)
 	}))
 	defer server.Close()
-	handler := NewPubliccodeymlValidatorHandler()
+	handler := NewPubliccodeymlValidatorHandler("dev")
 	parser, err := publiccodeParser.NewParser(publiccodeParser.ParserConfig{
 		BaseURL: server.URL, AllowNetworkToPrivateHosts: true,
 	})
