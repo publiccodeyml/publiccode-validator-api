@@ -78,7 +78,7 @@ func setup(config fiber.Config) *fiber.App {
 }
 
 func setupHandlers(app *fiber.App) {
-	validateHandler := handlers.NewPubliccodeymlValidatorHandler()
+	validateHandler := handlers.NewPubliccodeymlValidatorHandler(Version)
 	statusHandler := handlers.NewStatus(Version, Commit)
 
 	v1 := app.Group("/v1")

@@ -30,7 +30,7 @@ func TestParseBudget(t *testing.T) {
 		{"exhausted", int64(len(file)) - 1, http.StatusServiceUnavailable},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			handler := NewPubliccodeymlValidatorHandler()
+			handler := NewPubliccodeymlValidatorHandler("dev")
 			handler.budget.wait = 50 * time.Millisecond
 			require.True(t, handler.budget.sem.TryAcquire(parseBudgetBytes-tc.free))
 
@@ -59,7 +59,7 @@ func TestParseBudget(t *testing.T) {
 func TestExternalChecksBudget(t *testing.T) {
 	// The relative screenshot path resolves against the test server.
 	file := []byte("publiccodeYmlVersion: '0.5'\ndescription:\n  en:\n    screenshots:\n      - image.png\n")
-	handler := NewPubliccodeymlValidatorHandler()
+	handler := NewPubliccodeymlValidatorHandler("dev")
 
 	// Network checks run without holding the budget of the other validations.
 	var checks, heldBudget atomic.Int64

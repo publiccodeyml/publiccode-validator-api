@@ -32,7 +32,7 @@ func TestTransientExternalCheckErrors(t *testing.T) {
 	defer server.Close()
 	defer close(stalled)
 
-	handler := NewPubliccodeymlValidatorHandler()
+	handler := NewPubliccodeymlValidatorHandler("dev")
 	parser, err := publiccodeParser.NewParser(publiccodeParser.ParserConfig{
 		BaseURL: server.URL, AllowNetworkToPrivateHosts: true, Timeout: 100 * time.Millisecond,
 	})

@@ -15,13 +15,15 @@ type PubliccodeymlValidatorHandler struct {
 	externalBudget       *parseBudget
 }
 
-func NewPubliccodeymlValidatorHandler() *PubliccodeymlValidatorHandler {
+// NewPubliccodeymlValidatorHandler returns a handler whose external checks
+// identify this API, at the given version, to the sites they request.
+func NewPubliccodeymlValidatorHandler(version string) *PubliccodeymlValidatorHandler {
 	parser, err := publiccodeParser.NewParser(publiccodeParser.ParserConfig{DisableExternalChecks: true})
 	if err != nil {
 		panic("can't create a publiccode.yml parser: " + err.Error())
 	}
 
-	parserExternalChecks, err := publiccodeParser.NewDefaultParser()
+	parserExternalChecks, err := publiccodeParser.NewParser(externalChecksConfig(version))
 	if err != nil {
 		panic("can't create a publiccode.yml parser: " + err.Error())
 	}
@@ -31,6 +33,13 @@ func NewPubliccodeymlValidatorHandler() *PubliccodeymlValidatorHandler {
 		parserExternalChecks: parserExternalChecks,
 		budget:               newParseBudget(parseBudgetBytes),
 		externalBudget:       newParseBudget(externalChecksBudgetBytes),
+	}
+}
+
+func externalChecksConfig(version string) publiccodeParser.ParserConfig {
+	return publiccodeParser.ParserConfig{
+		UserAgent: "publiccode-validator-api/" + version +
+			" (+https://github.com/publiccodeyml/publiccode-validator-api) " + publiccodeParser.UserAgent(),
 	}
 }
 
