@@ -1,0 +1,43 @@
+publiccodeYmlVersion: "0"
+
+name: publiccode-validator-api
+url: "https://github.com/publiccodeyml/publiccode-validator-api"
+
+platforms:
+  - web
+
+categories:
+  - it-development
+
+developmentStatus: stable
+softwareType: standalone/backend
+
+description:
+  en:
+    shortDescription: "HTTP API to validate publiccode.yml files."
+    longDescription: >
+      publiccode-validator-api is an HTTP API that validates publiccode.yml
+      files against the Spec using [libpubliccode](https://github.com/publiccodeyml/libpubliccode),
+      the reference validation library. It returns the errors and
+      warnings found with their line and column, and the normalized file
+      when it is valid. It can optionally check that the URLs in the file
+      exist. It is distributed as a container image and can back editors,
+      CI pipelines and web forms that need to validate publiccode.yml
+      without embedding a parser.
+    features:
+      - "Validation errors and warnings with line and column"
+      - "Normalized publiccode.yml in the response"
+      - "Optional checks of the URLs in the file"
+
+legal:
+  license: AGPL-3.0-or-later
+
+maintenance:
+  type: internal
+  contacts:
+    - name: Fabio Bonelli
+
+localisation:
+  localisationReady: false
+  availableLanguages:
+    - en
