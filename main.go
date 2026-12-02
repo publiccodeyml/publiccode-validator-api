@@ -11,7 +11,7 @@ import (
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/cors"
-	"github.com/gofiber/fiber/v3/middleware/recover"
+	fiberrecover "github.com/gofiber/fiber/v3/middleware/recover"
 	"github.com/italia/publiccode-validator-api/internal/common"
 	"github.com/italia/publiccode-validator-api/internal/handlers"
 	"github.com/italia/publiccode-validator-api/internal/jsondecoder"
@@ -61,7 +61,7 @@ func setup(config fiber.Config) *fiber.App {
 	app := fiber.New(config)
 
 	// Automatically recover panics in handlers
-	app.Use(recover.New())
+	app.Use(fiberrecover.New())
 
 	app.Use(cors.New(cors.Config{
 		AllowMethods: []string{"GET", "POST", "HEAD", "PUT", "DELETE", "PATCH", "QUERY"},

@@ -25,8 +25,11 @@ linters:
     - depguard
     # Deprecated, superseded by wsl_v5
     - wsl
+    # Deprecated, superseded by gomodguard_v2
+    - gomodguard
     # Not terribly useful and ends up in too much boilerplate
     - exhaustruct
+    - exhaustruct_v5
 
     # Seems excessive
     - tagalign
@@ -47,6 +50,9 @@ linters:
         # No point in wrapping these
         - func encoding/json.Marshal(v any)
         - func encoding/json.UnmarshalJSON(v any)
+
+        # Builds our own problem+json error
+        - /internal/common.Error(
 
         # Defaults
         - .Errorf(
