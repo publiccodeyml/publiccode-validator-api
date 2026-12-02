@@ -22,6 +22,10 @@ updates:
       # is usually the reason for the release, so waiting a week defeats it.
       exclude:
         - "github.com/publiccodeyml/*"
+    # Indirect modules are linked into the binary too, like the
+    # compress decoders behind request bodies.
+    allow:
+      - dependency-type: "all"
     groups:
       go-deps:
         patterns:
