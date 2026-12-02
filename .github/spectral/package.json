@@ -1,0 +1,7 @@
+{
+  "name": "openapi-lint",
+  "private": true,
+  "devDependencies": {
+    "@stoplight/spectral-cli": "6.17.1"
+  }
+}

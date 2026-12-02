@@ -337,4 +337,7 @@ components:
           description: Human-readable explanation
         status:
           type: integer
+          format: int32
+          minimum: 100
+          maximum: 599
           description: HTTP status code
