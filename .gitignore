@@ -7,3 +7,8 @@ tmp/
 /publiccode-validator-api
 
 .env
+
+# Spectral ruleset downloaded by the spectral workflow
+/rulesets/
+
+.github/spectral/node_modules/

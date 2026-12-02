@@ -4,11 +4,15 @@ on:
     paths:
       - publiccode-validator-api.oas.yaml
       - .github/workflows/spectral.yaml
+      - .spectral.yml
+      - .github/spectral/**
   pull_request:
     branches: [main]
     paths:
       - publiccode-validator-api.oas.yaml
       - .github/workflows/spectral.yaml
+      - .spectral.yml
+      - .github/spectral/**
 
 permissions: {}
 
@@ -17,15 +21,19 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      checks: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: curl --fail -L https://github.com/italia/api-oas-checker-rules/releases/download/1.1/spectral-full.yml > .spectral.yml
-
-      # Get additional module required by spectral-full
-      - run: mkdir functions
-      - run: curl --fail -L https://raw.githubusercontent.com/italia/api-oas-checker/f6f4e6e360b2ce9816dcca29396571dda1c6027d/security/functions/checkSecurity.js > functions/checkSecurity.js
-
-      - uses: stoplightio/spectral-action@6416fd018ae38e60136775066eb3e98172143141 # v0.8.13
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: 24.11.1
+      - name: Install Spectral
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix .github/spectral
+      - name: Lint the OpenAPI description
+        run: >
+          .github/spectral/node_modules/.bin/spectral lint
+          --fail-severity=error
+          --format=github-actions --output.github-actions=/dev/stdout
+          --format=stylish --output.stylish=/dev/stdout
+          publiccode-validator-api.oas.yaml
