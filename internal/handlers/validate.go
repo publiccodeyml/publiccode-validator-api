@@ -53,11 +53,9 @@ func (vh *PubliccodeymlValidatorHandler) Query(ctx fiber.Ctx) error {
 
 	parsed, err := parser.ParseStream(reader)
 	if err != nil {
-		var validationResults publiccodeParser.ValidationResults
-		if errors.As(err, &validationResults) {
-			var validationError publiccodeParser.ValidationError
+		if validationResults, ok := errors.AsType[publiccodeParser.ValidationResults](err); ok {
 			for _, res := range validationResults {
-				if errors.As(res, &validationError) {
+				if _, ok := errors.AsType[publiccodeParser.ValidationError](res); ok {
 					valid = false
 				}
 
