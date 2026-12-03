@@ -7,10 +7,6 @@ import (
 	"github.com/gofiber/fiber/v3"
 )
 
-func InternalServerError(title string) ProblemJSONError {
-	return Error(fiber.StatusInternalServerError, title, fiber.ErrInternalServerError.Message)
-}
-
 func Error(status int, title string, detail string) ProblemJSONError {
 	return ProblemJSONError{Title: title, Detail: detail, Status: status}
 }
