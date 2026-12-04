@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"bytes"
 	"errors"
 
 	"github.com/gofiber/fiber/v3"
@@ -49,18 +48,18 @@ func (vh *PubliccodeymlValidatorHandler) Query(ctx fiber.Ctx) error {
 
 	results := make(publiccodeParser.ValidationResults, 0)
 
-	reader := bytes.NewReader(body)
+	parsed, err := vh.parse(body, parser)
+	if problem, ok := errors.AsType[common.ProblemJSONError](err); ok {
+		return problem
+	}
 
-	parsed, err := parser.ParseStream(reader)
-	if err != nil {
-		if validationResults, ok := errors.AsType[publiccodeParser.ValidationResults](err); ok {
-			for _, res := range validationResults {
-				if _, ok := errors.AsType[publiccodeParser.ValidationError](res); ok {
-					valid = false
-				}
-
-				results = append(results, res)
+	if validationResults, ok := errors.AsType[publiccodeParser.ValidationResults](err); ok {
+		for _, res := range validationResults {
+			if _, ok := errors.AsType[publiccodeParser.ValidationError](res); ok {
+				valid = false
 			}
+
+			results = append(results, res)
 		}
 	}
 
