@@ -1,0 +1,76 @@
+package handlers
+
+import (
+	"bytes"
+	"fmt"
+
+	"github.com/gofiber/fiber/v3"
+	"github.com/italia/publiccode-validator-api/internal/common"
+	publiccodeParser "github.com/publiccodeyml/libpubliccode/v5"
+)
+
+const maxExternalCheckURLs = 50
+
+// externalCheckURLs counts the distinct URLs and paths libpubliccode's
+// validateFieldsV0 can check. It checks each resolved URL once per document,
+// so a URL repeated across fields or languages costs one request.
+func externalCheckURLs(parsed publiccodeParser.PublicCode) int {
+	document, ok := parsed.(publiccodeParser.PublicCodeV0)
+	if !ok {
+		// Review the network checks before enabling a new parser version.
+		return maxExternalCheckURLs + 1
+	}
+
+	urls := map[string]struct{}{}
+	add := func(u string) { urls[u] = struct{}{} }
+
+	for _, u := range []*publiccodeParser.URL{document.URL, document.LandingURL, document.Roadmap} {
+		if u != nil {
+			add(u.String())
+		}
+	}
+
+	for _, desc := range document.Description {
+		for _, u := range []*publiccodeParser.URL{desc.Documentation, desc.APIDocumentation} {
+			if u != nil {
+				add(u.String())
+			}
+		}
+
+		for _, screenshot := range desc.Screenshots {
+			add(screenshot)
+		}
+	}
+
+	for _, path := range []*string{document.Logo, document.MonochromeLogo, document.Legal.AuthorsFile} {
+		if path != nil {
+			add(*path)
+		}
+	}
+
+	return len(urls)
+}
+
+//nolint:ireturn // libpubliccode returns version specific documents through PublicCode.
+func (vh *PubliccodeymlValidatorHandler) parse(
+	body []byte, parser *publiccodeParser.Parser,
+) (publiccodeParser.PublicCode, error) {
+	parsed, err := vh.parser.ParseStream(bytes.NewReader(body))
+	if parser == vh.parserExternalChecks && parsed != nil {
+		if externalCheckURLs(parsed) > maxExternalCheckURLs {
+			return nil, fmt.Errorf("external checks: %w", common.Error(
+				fiber.StatusUnprocessableEntity,
+				"too many external check URLs",
+				"external checks allow at most 50 distinct URLs per document",
+			))
+		}
+
+		parsed, err = parser.ParseStream(bytes.NewReader(body))
+	}
+
+	if err != nil {
+		return parsed, fmt.Errorf("parse publiccode.yml: %w", err)
+	}
+
+	return parsed, nil
+}

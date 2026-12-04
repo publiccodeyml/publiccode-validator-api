@@ -70,7 +70,8 @@ paths:
           required: false
           description: >
             Enable external checks such as URL reachability.
-            Disabled by default for performance.
+            Disabled by default for performance. Documents with more than 50
+            distinct URLs are rejected before any network check.
           schema:
             type: boolean
             default: false
@@ -216,6 +217,17 @@ paths:
               example:
                 title: Request Entity Too Large
                 status: 413
+
+        "422":
+          description: External checks requested for more than 50 distinct URLs
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemJSON"
+              example:
+                title: too many external check URLs
+                detail: external checks allow at most 50 distinct URLs per document
+                status: 422
 
         "415":
           description: >
