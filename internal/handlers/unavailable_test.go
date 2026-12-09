@@ -27,6 +27,14 @@ func TestTransientExternalCheckErrors(t *testing.T) {
 			<-stalled
 		case "/missing":
 			w.WriteHeader(http.StatusNotFound)
+		case "/bad-gateway":
+			w.WriteHeader(http.StatusBadGateway)
+		case "/down":
+			w.WriteHeader(http.StatusServiceUnavailable)
+		case "/gateway-timeout":
+			w.WriteHeader(http.StatusGatewayTimeout)
+		case "/broken":
+			w.WriteHeader(http.StatusInternalServerError)
 		}
 	}))
 	defer server.Close()
@@ -56,6 +64,11 @@ func TestTransientExternalCheckErrors(t *testing.T) {
 		{"rate limited", "landingURL: /rate-limited\n", http.StatusServiceUnavailable, []string{"landingURL"}},
 		{"timed out", "roadmap: /stalled\n", http.StatusServiceUnavailable, []string{"roadmap"}},
 		{"rate limited and timed out", "landingURL: /rate-limited\nroadmap: /stalled\n", http.StatusServiceUnavailable, []string{"landingURL", "roadmap"}},
+		{"bad gateway", "landingURL: /bad-gateway\n", http.StatusServiceUnavailable, []string{"landingURL"}},
+		{"server unavailable", "landingURL: /down\n", http.StatusServiceUnavailable, []string{"landingURL"}},
+		{"gateway timeout", "roadmap: /gateway-timeout\n", http.StatusServiceUnavailable, []string{"roadmap"}},
+		{"server error", "landingURL: /broken\n", http.StatusOK, []string{"landingURL"}},
+		{"server unavailable and missing", "landingURL: /down\nroadmap: /missing\n", http.StatusOK, []string{"landingURL", "roadmap"}},
 		{"rate limited and missing", "landingURL: /rate-limited\nroadmap: /missing\n", http.StatusOK, []string{"landingURL", "roadmap"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

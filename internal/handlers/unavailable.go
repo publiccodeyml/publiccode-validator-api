@@ -9,8 +9,9 @@ import (
 )
 
 // retryAfterSeconds is the wait suggested to clients when external checks
-// fail only because hosts rate limited them or timed out. libpubliccode has
-// already retried by then, so suggest a wait of the same order as its backoff.
+// fail only because hosts rate limited them, timed out or were briefly down.
+// libpubliccode has already retried rate limits by then, so suggest a wait of
+// the same order as its backoff.
 const retryAfterSeconds = 60
 
 type unavailableProblem struct {
@@ -21,8 +22,8 @@ type unavailableProblem struct {
 }
 
 // onlyTransientErrors reports whether results hold errors and every one of
-// them is a network check that was rate limited or timed out, which says
-// nothing about the file.
+// them is a network check that was rate limited, timed out or hit a server
+// answering 502, 503 or 504, which says nothing about the file.
 func onlyTransientErrors(results publiccodeParser.ValidationResults) bool {
 	found := false
 
@@ -31,7 +32,7 @@ func onlyTransientErrors(results publiccodeParser.ValidationResults) bool {
 			continue
 		}
 
-		if !errors.Is(res, publiccodeParser.ErrRateLimited) && !errors.Is(res, publiccodeParser.ErrTimeout) {
+		if !transient(res) {
 			return false
 		}
 
@@ -41,13 +42,19 @@ func onlyTransientErrors(results publiccodeParser.ValidationResults) bool {
 	return found
 }
 
+func transient(err error) bool {
+	return errors.Is(err, publiccodeParser.ErrRateLimited) ||
+		errors.Is(err, publiccodeParser.ErrTimeout) ||
+		errors.Is(err, publiccodeParser.ErrServerUnavailable)
+}
+
 func unavailable(ctx fiber.Ctx, results publiccodeParser.ValidationResults) error {
 	ctx.Set(fiber.HeaderRetryAfter, strconv.Itoa(retryAfterSeconds))
 	ctx.Status(fiber.StatusServiceUnavailable)
 
 	return ctx.JSON(unavailableProblem{
 		Title:   "external checks unavailable",
-		Detail:  "hosts in the file rate limited the checks or timed out, try again later",
+		Detail:  "hosts in the file rate limited the checks, timed out or were unavailable, try again later",
 		Status:  fiber.StatusServiceUnavailable,
 		Results: results,
 	}, "application/problem+json")
