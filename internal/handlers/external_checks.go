@@ -2,14 +2,21 @@ package handlers
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"fmt"
+	"strconv"
+	"time"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/italia/publiccode-validator-api/internal/common"
 	publiccodeParser "github.com/publiccodeyml/libpubliccode/v5"
 )
 
-const maxExternalCheckURLs = 50
+const (
+	maxExternalCheckURLs  = 50
+	externalChecksTimeout = 30 * time.Second
+)
 
 // externalCheckURLs counts the distinct URLs and paths libpubliccode's
 // validateFieldsV0 can check. It checks each resolved URL once per document,
@@ -91,7 +98,7 @@ func (vh *PubliccodeymlValidatorHandler) parse(
 			return nil, func() {}, err
 		}
 
-		parsed, err = parser.ParseStream(bytes.NewReader(body))
+		parsed, err = vh.parseExternal(ctx, body)
 	}
 
 	if err != nil {
@@ -99,4 +106,30 @@ func (vh *PubliccodeymlValidatorHandler) parse(
 	}
 
 	return parsed, release, nil
+}
+
+//nolint:ireturn // libpubliccode returns version specific documents through PublicCode.
+func (vh *PubliccodeymlValidatorHandler) parseExternal(
+	ctx fiber.Ctx, body []byte,
+) (publiccodeParser.PublicCode, error) {
+	checkCtx, cancel := context.WithTimeout(ctx.Context(), vh.externalTimeout)
+	defer cancel()
+
+	parsed, err := vh.parserExternalChecks.ParseStreamWithContext(checkCtx, bytes.NewReader(body))
+	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+		ctx.Set(fiber.HeaderRetryAfter, strconv.Itoa(retryAfterSeconds))
+
+		return nil, common.ProblemJSONError{
+			Code:   "",
+			Status: fiber.StatusServiceUnavailable,
+			Title:  "external checks unavailable",
+			Detail: "external checks did not finish in time, try again later",
+		}
+	}
+
+	if err != nil {
+		return parsed, fmt.Errorf("external checks: %w", err)
+	}
+
+	return parsed, nil
 }

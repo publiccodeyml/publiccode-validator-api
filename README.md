@@ -62,6 +62,10 @@ be up to 256 KiB, larger ones return HTTP 413. These validations have their
 own share of the server, so when too many of them are in progress only
 requests with external checks get HTTP 503 with `Retry-After`.
 
+External checks have a total time limit of 30 seconds. When that limit is
+reached, the server stops the checks and answers HTTP 503 with `Retry-After`,
+without validation results.
+
 ### Example response (valid publiccode.yml)
 
 For [`testdata/valid.publiccode.yml`](testdata/valid.publiccode.yml):

@@ -285,8 +285,9 @@ paths:
           description: >
             External checks failed only because hosts in the file rate
             limited them or timed out, and the body lists these results.
-            The server also answers 503, without results, when too many
-            large files are being validated at once. The file may be
+            The server also answers 503, without results, when external checks
+            reach their total time limit of 30 seconds or too many large
+            files are being validated at once. The file may be
             valid, so try again later.
           headers:
             Retry-After:
