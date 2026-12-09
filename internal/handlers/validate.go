@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"time"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/italia/publiccode-validator-api/internal/common"
@@ -13,6 +14,7 @@ type PubliccodeymlValidatorHandler struct {
 	parserExternalChecks *publiccodeParser.Parser
 	budget               *parseBudget
 	externalBudget       *parseBudget
+	externalTimeout      time.Duration
 }
 
 // NewPubliccodeymlValidatorHandler returns a handler whose external checks
@@ -33,6 +35,7 @@ func NewPubliccodeymlValidatorHandler(version string) *PubliccodeymlValidatorHan
 		parserExternalChecks: parserExternalChecks,
 		budget:               newParseBudget(parseBudgetBytes),
 		externalBudget:       newParseBudget(externalChecksBudgetBytes),
+		externalTimeout:      externalChecksTimeout,
 	}
 }
 
