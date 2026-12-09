@@ -284,7 +284,8 @@ paths:
         "503":
           description: >
             External checks failed only because hosts in the file rate
-            limited them or timed out, and the body lists these results.
+            limited them, timed out or answered 502, 503 or 504, and the
+            body lists these results.
             The server also answers 503, without results, when external checks
             reach their total time limit of 30 seconds or too many large
             files are being validated at once. The file may be
@@ -312,7 +313,7 @@ paths:
                 external-checks:
                   value:
                     title: external checks unavailable
-                    detail: hosts in the file rate limited the checks or timed out, try again later
+                    detail: hosts in the file rate limited the checks, timed out or were unavailable, try again later
                     status: 503
                     results:
                       - file: ""
