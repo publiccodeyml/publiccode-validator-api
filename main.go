@@ -13,9 +13,9 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/cors"
 	fiberrecover "github.com/gofiber/fiber/v3/middleware/recover"
-	"github.com/italia/publiccode-validator-api/internal/common"
-	"github.com/italia/publiccode-validator-api/internal/handlers"
-	"github.com/italia/publiccode-validator-api/internal/jsondecoder"
+	"github.com/publiccodeyml/publiccode-validator-api/v2/internal/common"
+	"github.com/publiccodeyml/publiccode-validator-api/v2/internal/handlers"
+	"github.com/publiccodeyml/publiccode-validator-api/v2/internal/jsondecoder"
 )
 
 var (

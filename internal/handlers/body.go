@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/gofiber/fiber/v3"
-	"github.com/italia/publiccode-validator-api/internal/common"
+	"github.com/publiccodeyml/publiccode-validator-api/v2/internal/common"
 	"github.com/valyala/fasthttp"
 )
 

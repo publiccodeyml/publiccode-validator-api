@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/italia/publiccode-validator-api/internal/jsondecoder"
+	"github.com/publiccodeyml/publiccode-validator-api/v2/internal/jsondecoder"
 )
 
 type target struct {

@@ -1,4 +1,4 @@
-module github.com/italia/publiccode-validator-api
+module github.com/publiccodeyml/publiccode-validator-api/v2
 
 go 1.26.0
 
