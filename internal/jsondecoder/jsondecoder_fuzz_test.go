@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/italia/publiccode-validator-api/internal/jsondecoder"
+	"github.com/publiccodeyml/publiccode-validator-api/v2/internal/jsondecoder"
 )
 
 func FuzzUnmarshalDisallowUnknownFields(f *testing.F) {
