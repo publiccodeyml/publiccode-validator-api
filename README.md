@@ -16,7 +16,8 @@ The OpenAPI spec is in [`publiccode-validator-api.oas.yaml`](publiccode-validato
 go run main.go
 ```
 
-The API listens on port 3000. Releases also publish a container image,
+The API listens on port 3000. Pass `--port` to choose another one,
+as in `go run main.go --port 8080`. Releases also publish a container image,
 `ghcr.io/publiccodeyml/publiccode-validator-api`.
 
 ### Validate a publiccode.yml file
