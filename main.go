@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"errors"
+	"flag"
 	"fmt"
 	"log"
 	"os"
@@ -23,11 +25,43 @@ var (
 	Commit  = "-"   //nolint:gochecknoglobals // We need this to be set at build
 )
 
+var (
+	errPortRange          = errors.New("port must be between 0 and 65535")
+	errUnexpectedArgument = errors.New("unexpected argument")
+)
+
 func main() {
-	app := Setup()
-	if err := listen(app, ":3000"); err != nil {
+	address, err := listenAddress(os.Args[1:])
+	if errors.Is(err, flag.ErrHelp) {
+		return
+	}
+
+	if err != nil {
 		log.Fatal(err)
 	}
+
+	if err := listen(Setup(), address); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func listenAddress(args []string) (string, error) {
+	flags := flag.NewFlagSet(os.Args[0], flag.ContinueOnError)
+	port := flags.Uint("port", 3000, "port to listen on")
+
+	if err := flags.Parse(args); err != nil {
+		return "", fmt.Errorf("parse arguments: %w", err)
+	}
+
+	if *port > 65535 {
+		return "", fmt.Errorf("%w: got %d", errPortRange, *port)
+	}
+
+	if flags.NArg() > 0 {
+		return "", fmt.Errorf("%w: %q", errUnexpectedArgument, flags.Arg(0))
+	}
+
+	return fmt.Sprintf(":%d", *port), nil
 }
 
 func listen(app *fiber.App, address string) error {
