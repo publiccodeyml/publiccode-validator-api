@@ -8,7 +8,7 @@ require (
 	github.com/gofiber/fiber/v3 v3.7.0
 	github.com/publiccodeyml/libpubliccode/v5 v5.6.0
 	github.com/stretchr/testify v1.12.1
-	github.com/valyala/fasthttp v1.82.0
+	github.com/valyala/fasthttp v1.83.0
 	golang.org/x/sync v0.25.0
 )
 
