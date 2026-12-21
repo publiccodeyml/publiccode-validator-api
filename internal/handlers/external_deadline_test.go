@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v3"
-	"github.com/italia/publiccode-validator-api/internal/common"
 	publiccodeParser "github.com/publiccodeyml/libpubliccode/v5"
+	"github.com/publiccodeyml/publiccode-validator-api/v2/internal/common"
 	"github.com/stretchr/testify/require"
 )
 
